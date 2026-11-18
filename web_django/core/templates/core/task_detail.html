@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% load core_extras %}
+
+{% block title %}{{ task.title }} — TaskPlanner{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Дашборд</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'task_list' %}">Задачи</a></li>
+                <li class="breadcrumb-item active">{{ task.title }}</li>
+            </ol>
+        </nav>
+        <h1 class="h3 mb-1">{{ task.title }}</h1>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge bg-{% status_color task.status %} fs-6">{{ task.get_status_display }}</span>
+            <span class="badge bg-{% priority_color task.priority %} fs-6">{{ task.get_priority_display }}</span>
+            {% if task.category %}
+            <span class="badge fs-6" style="background-color: {{ task.category.color }}">{{ task.category.name }}</span>
+            {% endif %}
+            {% for tag in task.tags.all %}
+            <span class="badge bg-secondary">{{ tag.name }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="col-md-4 text-md-end">
+        {% if can_edit %}
+        <div class="btn-group" role="group">
+            <a href="{% url 'task_update' task.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Редактировать</a>
+            <form action="{% url 'task_delete' task.pk %}" method="post" class="d-inline" onsubmit="return confirm('Удалить задачу?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Удалить</a>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Main Content -->
+    <div class="col-lg-8">
+        <!-- Description -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-card-text me-2"></i>Описание</h5>
+            </div>
+            <div class="card-body">
+                {% if task.description %}
+                <div class="task-description">{{ task.description|linebreaks }}</div>
+                {% else %}
+                <p class="text-muted mb-0">Описание отсутствует.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Details -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Детали</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Проект</dt>
+                    <dd class="col-sm-9"><a href="{% url 'project_detail' task.project.pk %}">{{ task.project.title }}</a></dd>
+
+                    <dt class="col-sm-3">Создатель</dt>
+                    <dd class="col-sm-9">{{ task.created_by.get_full_name|default:task.created_by.username }}</dd>
+
+                    <dt class="col-sm-3">Исполнитель</dt>
+                    <dd class="col-sm-9">
+                        {% if task.assignee %}
+                        {{ task.assignee.get_full_name|default:task.assignee.username }}
+                        {% else %}
+                        <span class="text-muted">Не назначен</span>
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-3">Дедлайн</dt>
+                    <dd class="col-sm-9">
+                        {% if task.due_date %}
+                        <span class="{% if task.is_overdue %}text-danger fw-bold{% endif %}">
+                            {{ task.due_date|date:"d.m.Y H:i" }}
+                            {% if task.is_overdue %} <i class="bi bi-exclamation-triangle-fill" title="Просрочено"></i>{% endif %}
+                        </span>
+                        {% else %}
+                        <span class="text-muted">Не установлен</span>
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-3">Создана</dt>
+                    <dd class="col-sm-9">{{ task.created_at|date:"d.m.Y H:i" }}</dd>
+
+                    <dt class="col-sm-3">Обновлена</dt>
+                    <dd class="col-sm-9">{{ task.updated_at|date:"d.m.Y H:i" }}</dd>
+                </dl>
+            </div>
+        </div>
+
+        <!-- Comments -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-chat-left-text me-2"></i>Комментарии ({{ task.comments.count }})</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush" id="commentsList">
+                    {% for comment in task.comments.all %}
+                    <div class="list-group-item comment-item" data-comment-id="{{ comment.pk }}">
+                        <div class="d-flex gap-3">
+                            <div class="avatar-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; border-radius: 50%;">
+                                {{ comment.author.get_full_name|first|upper|default:comment.author.username|first|upper }}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <strong>{{ comment.author.get_full_name|default:comment.author.username }}</strong>
+                                    <small class="text-muted">{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+                                </div>
+                                <p class="mb-1 mt-1">{{ comment.text|linebreaksbr }}</p>
+                                {% if comment.updated_at != comment.created_at %}
+                                <small class="text-muted">Изменено {{ comment.updated_at|date:"d.m.Y H:i" }}</small>
+                                {% endif %}
+                                {% if comment.author == request.user or request.user.is_staff %}
+                                <div class="mt-1">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteComment({{ comment.pk }})">
+                                        <i class="bi bi-trash"></i> Удалить
+                                    </button>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item text-center text-muted py-4">
+                        <i class="bi bi-chat fs-1"></i>
+                        <p class="mt-2 mb-0">Комментариев пока нет.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Add Comment Form -->
+                <div class="card-footer">
+                    <form method="post" action="{% url 'add_comment' task.pk %}" id="commentForm">
+                        {% csrf_token %}
+                        <div class="mb-2">
+                            {{ comment_form.text }}
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i> Отправить</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Quick Status Change -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-arrow-repeat me-2"></i>Быстрые действия</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'task_status_update' task.pk %}" id="statusForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Статус</label>
+                        <select name="status" class="form-select" onchange="this.form.submit()">
+                            {% for value, label in task.STATUS_CHOICES %}
+                            <option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </form>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'task_update' task.pk %}" class="btn btn-outline-secondary"><i class="bi bi-sliders me-1"></i> Полное редактирование</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>История изменений</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for log in task.history_logs.all|slice:":20" %}
+                    <div class="list-group-item border-0 px-3 py-2">
+                        <div class="d-flex justify-content-between">
+                            <small class="text-muted">{{ log.timestamp|date:"d.m.Y H:i" }}</small>
+                            <span class="badge bg-light text-dark">{{ log.get_action_display }}</span>
+                        </div>
+                        <div class="small mt-1">
+                            {% if log.old_value and log.new_value %}
+                            <span class="text-danger">− {{ log.old_value }}</span>
+                            <span class="text-success ms-2">+ {{ log.new_value }}</span>
+                            {% elif log.new_value %}
+                            <span class="text-success">+ {{ log.new_value }}</span>
+                            {% elif log.old_value %}
+                            <span class="text-danger">− {{ log.old_value }}</span>
+                            {% endif %}
+                        </div>
+                        {% if log.user %}
+                        <div class="small text-muted mt-1">Автор: {{ log.user.get_full_name|default:log.user.username }}</div>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item text-center text-muted py-4">История пуста</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function deleteComment(commentId) {
+    if (confirm('Удалить комментарий?')) {
+        fetch('{% url "delete_comment" 0 %}'.replace('0', commentId), {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+        }).then(response => {
+            if (response.ok) {
+                document.querySelector(`[data-comment-id="${commentId}"]`).remove();
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

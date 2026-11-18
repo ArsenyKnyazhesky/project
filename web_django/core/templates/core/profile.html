@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Профиль — TaskPlanner{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="h3 mb-0"><i class="bi bi-person-fill me-2"></i>Профиль</h1>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Profile Info -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="avatar-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 100px; height: 100px; border-radius: 50%; font-size: 2.5rem;">
+                    {{ user.get_full_name|first|upper|default:user.username|first|upper }}
+                </div>
+                <h4>{{ user.get_full_name|default:user.username }}</h4>
+                <p class="text-muted">@{{ user.username }}</p>
+                <hr>
+                <div class="text-start">
+                    <p class="mb-1"><strong>Email:</strong> {{ user.email|default:"не указан" }}</p>
+                    <p class="mb-1"><strong>Дата регистрации:</strong> {{ user.date_joined|date:"d.m.Y" }}</p>
+                    {% if user.is_staff %}
+                    <span class="badge bg-warning text-dark"><i class="bi bi-shield-check me-1"></i>Администратор</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="col-lg-8">
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-1">Создано задач</h6>
+                        <h3 class="mb-0">{{ stats.created }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stat-card border-primary">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-1">Назначено мне</h6>
+                        <h3 class="mb-0 text-primary">{{ stats.assigned }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stat-card border-success">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-1">Выполнено</h6>
+                        <h3 class="mb-0 text-success">{{ stats.completed }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Недавняя активность</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_activity %}
+                <div class="list-group list-group-flush">
+                    {% for log in recent_activity %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <span class="badge bg-light text-dark">{{ log.get_action_display }}</span>
+                            <small class="text-muted">{{ log.timestamp|date:"d.m.Y H:i" }}</small>
+                        </div>
+                        {% if log.task %}
+                        <div class="mt-1">
+                            <a href="{% url 'task_detail' log.task.pk %}" class="text-decoration-none">
+                                {{ log.task.title }}
+                            </a>
+                        </div>
+                        {% endif %}
+                        <div class="small text-muted mt-1">
+                            {% if log.old_value and log.new_value %}
+                            {{ log.old_value }} → {{ log.new_value }}
+                            {% elif log.new_value %}
+                            {{ log.new_value }}
+                            {% elif log.old_value %}
+                            {{ log.old_value }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-clock fs-1"></i>
+                    <p class="mt-2 mb-0">Активности пока нет.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+               

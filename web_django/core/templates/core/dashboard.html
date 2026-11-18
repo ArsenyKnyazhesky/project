@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% load core_extras %}
+
+{% block title %}Дашборд — TaskPlanner{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="h3 mb-0"><i class="bi bi-speedometer2 me-2"></i>Дашборд</h1>
+        <p class="text-muted">Привет, {{ user.get_username }}! Обзор ваших задач и проектов.</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-1">Всего задач</h6>
+                        <h2 class="mb-0">{{ stats.total }}</h2>
+                    </div>
+                    <i class="bi bi-list-task text-primary fs-1 opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card h-100 border-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-1">К выполнению</h6>
+                        <h2 class="mb-0 text-primary">{{ stats.todo }}</h2>
+                    </div>
+                    <i class="bi bi-hourglass-split text-primary fs-1 opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card h-100 border-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-1">В работе</h6>
+                        <h2 class="mb-0 text-warning">{{ stats.in_progress }}</h2>
+                    </div>
+                    <i class="bi bi-arrow-clockwise text-warning fs-1 opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card h-100 border-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-1">Выполнено</h6>
+                        <h2 class="mb-0 text-success">{{ stats.done }}</h2>
+                    </div>
+                    <i class="bi bi-check-circle-fill text-success fs-1 opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card h-100 border-danger">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-1">Просрочено</h6>
+                        <h2 class="mb-0 text-danger">{{ stats.overdue }}</h2>
+                    </div>
+                    <i class="bi bi-exclamation-triangle-fill text-danger fs-1 opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card h-100 border-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-1">На неделе</h6>
+                        <h2 class="mb-0 text-info">{{ stats.due_this_week }}</h2>
+                    </div>
+                    <i class="bi bi-calendar-week text-info fs-1 opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions & Recent -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Недавняя активность</h5>
+                <a href="{% url 'task_list' %}" class="btn btn-sm btn-outline-primary">Все задачи</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_tasks %}
+                <div class="list-group list-group-flush">
+                    {% for task in recent_tasks %}
+                    <a href="{% url 'task_detail' task.pk %}" class="list-group-item list-group-item-action d-flex align-items-center gap-3">
+                        <span class="badge bg-{% priority_color task.priority %} rounded-pill" style="min-width: 70px;">{{ task.get_priority_display }}</span>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">{{ task.title }}</h6>
+                            <small class="text-muted">{{ task.project.title }} • {% if task.due_date %}{{ task.due_date|date:"d.m.Y H:i" }}{% else %}без дедлайна{% endif %}</small>
+                        </div>
+                        <span class="badge bg-{% status_color task.status %}">{{ task.get_status_display }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-inbox fs-1"></i>
+                    <p class="mt-2">Задач пока нет. <a href="{% url 'task_create' %}">Создайте первую</a>!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-folder-fill me-2"></i>Мои проекты</h5>
+                <a href="{% url 'project_list' %}" class="btn btn-sm btn-outline-primary">Все проекты</a>
+            </div>
+            <div class="card-body p-0">
+                {% if my_projects %}
+                <div class="list-group list-group-flush">
+                    {% for project in my_projects %}
+                    <a href="{% url 'project_detail' project.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">{{ project.title }}</h6>
+                            <small class="text-muted">{{ project.tasks_count }} задач {% if project.active_tasks_count != project.tasks_count %}({{ project.active_tasks_count }} активных){% endif %}</small>
+                        </div>
+                        {% if project.is_archived %}
+                        <span class="badge bg-secondary">Архив</span>
+                        {% endif %}
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-folder fs-1"></i>
+                    <p class="mt-2">Проектов нет. <a href="{% url 'project_create' %}">Создайте проект</a>!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Create -->
+<div class="row g-3 mt-4">
+    <div class="col-md-4">
+        <a href="{% url 'task_create' %}" class="card quick-action-card text-decoration-none h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-plus-circle-fill fs-1 text-primary"></i>
+                <h5 class="mt-2">Новая задача</h5>
+                <p class="text-muted small mb-0">Создать задачу в проекте</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'project_create' %}" class="card quick-action-card text-decoration-none h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-folder-plus fs-1 text-success"></i>
+                <h5 class="mt-2">Новый проект</h5>
+                <p class="text-muted small mb-0">Создать рабочее пространство</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'category_create' %}" class="card quick-action-card text-decoration-none h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-tag-fill fs-1 text-warning"></i>
+                <h5 class="mt-2">Новая категория</h5>
+                <p class="text-muted small mb-0">Добавить категорию/тег</p>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% load core_extras %}
+<div class="card h-100 shadow-sm">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <a href="{% url 'task_detail' task.pk %}" class="h6 mb-0 text-decoration-none">{{ task.title }}</a>
+            <span class="badge bg-{% status_color task.status %}">{{ task.get_status_display }}</span>
+        </div>
+        <div class="d-flex flex-wrap gap-1 mb-2">
+            <span class="badge bg-{% priority_color task.priority %}">{{ task.get_priority_display }}</span>
+            {% if show_project and task.project %}
+            <span class="badge bg-light text-dark border">{{ task.project.title }}</span>
+            {% endif %}
+            {% if task.is_overdue %}
+            <span class="badge bg-danger">Просрочено</span>
+            {% endif %}
+        </div>
+        {% if task.description %}
+        <p class="text-muted small mb-2">{{ task.description|truncatechars:120 }}</p>
+        {% endif %}
+        {% if task.due_date %}
+        <div class="small text-muted"><i class="bi bi-calendar-event me-1"></i>{{ task.due_date|date:"d.m.Y H:i" }}</div>
+        {% endif %}
+    </div>
+</div>

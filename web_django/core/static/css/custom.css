@@ -1,0 +1,137 @@
+/* TaskPlanner */
+
+/* === Sticky Footer Layout === */
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1 0 auto;  /* Растёт, заполняя пространство */
+}
+
+.footer {
+    flex-shrink: 0;  /* Не сжимается */
+    margin-top: auto;
+}
+
+/* CSS Variables for Green Theme */
+:root {
+    --bs-primary: #16a34a;        /* Green-600 */
+    --bs-primary-rgb: 22, 163, 74;
+    --bs-primary-hover: #15803d;  /* Green-700 */
+    --bs-success: #22c55e;        /* Green-500 */
+    --bs-info: #06b6d4;
+    --bs-warning: #f59e0b;
+    --bs-danger: #ef4444;
+}
+
+/* Override Bootstrap primary buttons */
+.btn-primary {
+    --bs-btn-bg: var(--bs-primary);
+    --bs-btn-border-color: var(--bs-primary);
+    --bs-btn-hover-bg: var(--bs-primary-hover);
+    --bs-btn-hover-border-color: var(--bs-primary-hover);
+    --bs-btn-active-bg: var(--bs-primary-hover);
+    --bs-btn-active-border-color: var(--bs-primary-hover);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--bs-primary);
+    --bs-btn-border-color: var(--bs-primary);
+    --bs-btn-hover-bg: var(--bs-primary);
+    --bs-btn-hover-border-color: var(--bs-primary);
+}
+
+/* Navbar */
+.navbar {
+    --bs-navbar-bg: var(--bs-primary);
+    --bs-navbar-brand-color: white;
+    --bs-navbar-nav-link-color: rgba(255,255,255,0.9);
+    --bs-navbar-nav-link-hover-color: white;
+}
+
+/* Stat cards with green accents */
+.stat-card.border-primary { border-left-color: var(--bs-primary) !important; }
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(22, 163, 74, 0.15); }
+
+/* Quick action cards */
+.quick-action-card:hover {
+    box-shadow: 0 8px 24px rgba(22, 163, 74, 0.15);
+}
+
+/* Badges for status */
+.badge.bg-primary { background-color: var(--bs-primary) !important; }
+.badge.bg-success { background-color: var(--bs-success) !important; }
+
+/* Table hover */
+.table-hover > tbody > tr:hover {
+    background-color: rgba(22, 163, 74, 0.04);
+}
+
+/* Focus states */
+.btn:focus, .form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+}
+
+/* Links */
+a, .link-primary { color: var(--bs-primary); }
+a:hover, .link-primary:hover { color: var(--bs-primary-hover); }
+
+/* Pagination */
+.pagination .page-link { color: var(--bs-primary); }
+.pagination .page-item.active .page-link {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+}
+
+/* Dropdown */
+.dropdown-item:focus, .dropdown-item:hover {
+    background-color: rgba(22, 163, 74, 0.1);
+    color: var(--bs-primary);
+}
+
+/* Card headers */
+.card-header {
+    background-color: rgba(22, 163, 74, 0.05);
+    border-bottom: 1px solid rgba(22, 163, 74, 0.1);
+}
+
+/* Form check */
+.form-check-input:checked {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+}
+
+/* Progress bars (if used) */
+.progress-bar { background-color: var(--bs-primary); }
+
+/* Category color circle */
+.category-color-circle { box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1); }
+
+/* Priority badges - keep semantic colors */
+.badge.bg-warning { background-color: var(--bs-warning) !important; }
+.badge.bg-danger { background-color: var(--bs-danger) !important; }
+.badge.bg-secondary { background-color: #64748b !important; }
+.badge.bg-dark { background-color: #1e293b !important; }
+
+/* Status colors (keep semantic) */
+.badge.bg-primary { background-color: #3b82f6 !important; }   /* in_progress - blue */
+.badge.bg-success { background-color: #22c55e !important; }   /* done - green */
+.badge.bg-warning { background-color: #f59e0b !important; }   /* todo - amber */
+.badge.bg-dark { background-color: #64748b !important; }      /* archived - slate */
+
+/* Avatar circle */
+.avatar-circle { background-color: var(--bs-primary); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: var(--bs-primary); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--bs-primary-hover); }

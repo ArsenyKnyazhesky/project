@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление задачи — TaskPlanner{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Подтверждение удаления</h4>
+            </div>
+            <div class="card-body">
+                <p>Удалить задачу <strong>"{{ object.title }}"</strong>?</p>
+                <p class="text-muted">Действие нельзя отменить. История задачи будет сохранена.</p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i> Да, удалить</button>
+                        <a href="{% url 'task_detail' object.pk %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg me-1"></i> Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
