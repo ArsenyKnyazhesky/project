@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/feedFragment">
+
+    <fragment
+        android:id="@+id/feedFragment"
+        android:name="com.taskplanner.mobile.ui.tasks.FeedFragment"
+        android:label="@string/tasks"
+        tools:layout="@layout/fragment_feed">
+        <action
+            android:id="@+id/actionFeedFragmentToTaskDetailFragment"
+            app:destination="@id/taskDetailFragment" />
+        <action
+            android:id="@+id/actionFeedFragmentToTaskEditFragment"
+            app:destination="@id/taskEditFragment" />
+        <action
+            android:id="@+id/actionFeedFragmentToProjectsFragment"
+            app:destination="@id/projectsFragment" />
+        <argument
+            android:name="taskId"
+            android:defaultValue="-1L"
+            app:argType="long" />
+        <argument
+            android:name="projectId"
+            android:defaultValue="-1L"
+            app:argType="long" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/taskDetailFragment"
+        android:name="com.taskplanner.mobile.ui.tasks.TaskDetailFragment"
+        android:label="@string/task_detail"
+        tools:layout="@layout/fragment_task_detail">
+        <argument
+            android:name="taskId"
+            android:defaultValue="-1L"
+            app:argType="long" />
+        <action
+            android:id="@+id/actionTaskDetailFragmentToTaskEditFragment"
+            app:destination="@id/taskEditFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/taskEditFragment"
+        android:name="com.taskplanner.mobile.ui.tasks.TaskEditFragment"
+        android:label="@string/edit_task"
+        tools:layout="@layout/fragment_task_edit">
+        <argument
+            android:name="taskId"
+            android:defaultValue="-1L"
+            app:argType="long" />
+        <argument
+            android:name="projectId"
+            android:defaultValue="-1L"
+            app:argType="long" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/projectsFragment"
+        android:name="com.taskplanner.mobile.ui.projects.ProjectsFragment"
+        android:label="@string/projects"
+        tools:layout="@layout/fragment_projects">
+        <action
+            android:id="@+id/actionProjectsFragmentToProjectEditFragment"
+            app:destination="@id/projectEditFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/projectEditFragment"
+        android:name="com.taskplanner.mobile.ui.projects.ProjectEditFragment"
+        android:label="@string/new_project"
+        tools:layout="@layout/fragment_project_edit">
+        <argument
+            android:name="projectId"
+            android:defaultValue="-1L"
+            app:argType="long" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/searchFragment"
+        android:name="com.taskplanner.mobile.ui.search.SearchFragment"
+        android:label="@string/search"
+        tools:layout="@layout/fragment_search">
+        <action
+            android:id="@+id/actionSearchFragmentToTaskDetailFragment"
+            app:destination="@id/taskDetailFragment" />
+        <argument
+            android:name="taskId"
+            android:defaultValue="-1L"
+            app:argType="long" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/summaryFragment"
+        android:name="com.taskplanner.mobile.ui.summary.SummaryFragment"
+        android:label="@string/summary"
+        tools:layout="@layout/fragment_summary" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.taskplanner.mobile.ui.profile.ProfileFragment"
+        android:label="@string/profile"
+        tools:layout="@layout/fragment_profile" />
+
+</navigation>

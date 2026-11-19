@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Primary Colors (Dark) -->
+    <color name="primary">#D0BCFF</color>
+    <color name="primaryContainer">#4F378B</color>
+    <color name="onPrimary">#381E72</color>
+    <color name="onPrimaryContainer">#EADDFF</color>
+    
+    <color name="secondary">#CCC2DC</color>
+    <color name="secondaryContainer">#4A4458</color>
+    <color name="onSecondary">#332D41</color>
+    <color name="onSecondaryContainer">#E8DEF8</color>
+    
+    <color name="tertiary">#EFB8C8</color>
+    <color name="tertiaryContainer">#633B48</color>
+    <color name="onTertiary">#492532</color>
+    <color name="onTertiaryContainer">#FFD8E4</color>
+    
+    <!-- Error Colors (Dark) -->
+    <color name="error">#F2B8B5</color>
+    <color name="errorContainer">#8C1D18</color>
+    <color name="onError">#601410</color>
+    <color name="onErrorContainer">#F9DEDC</color>
+    
+    <!-- Surface Colors (Dark) -->
+    <color name="surface">#1C1B1F</color>
+    <color name="surfaceContainerLow">#262529</color>
+    <color name="surfaceContainer">#2B292E</color>
+    <color name="surfaceContainerHigh">#312F35</color>
+    <color name="surfaceContainerHighest">#3D3B3F</color>
+    <color name="onSurface">#E6E1E5</color>
+    <color name="onSurfaceVariant">#CAC4D0</color>
+    
+    <!-- Outline Colors (Dark) -->
+    <color name="outline">#938F99</color>
+    <color name="outlineVariant">#49454F</color>
+    
+    <!-- Status Colors (Dark) -->
+    <color name="status_todo">#D0BCFF</color>
+    <color name="status_todo_bg">#4F378B</color>
+    <color name="status_in_progress">#A4EFFA</color>
+    <color name="status_in_progress_bg">#00363C</color>
+    <color name="status_done">#A4F4BC</color>
+    <color name="status_done_bg">#003718</color>
+    <color name="status_archived">#938F99</color>
+    <color name="status_archived_bg">#3D3B3F</color>
+    
+    <!-- Priority Colors (Dark) -->
+    <color name="priority_high">#F2B8B5</color>
+    <color name="priority_medium">#FFD9A5</color>
+    <color name="priority_low">#A4F4BC</color>
+    
+    <!-- Overdue / Due (Dark) -->
+    <color name="overdue_red">#F2B8B5</color>
+    <color name="due_this_week">#FFD9A5</color>
+    
+    <!-- Background (Dark) -->
+    <color name="background">#1C1B1F</color>
+    <color name="onBackground">#E6E1E5</color>
+    
+    <!-- Bottom Nav (Dark) -->
+    <color name="bottom_nav_item_color">@color/primary</color>
+    
+    <!-- Snackbar (Dark) -->
+    <color name="snackbar_background">#E6E1E5</color>
+    <color name="snackbar_text">#1C1B1F</color>
+</resources>

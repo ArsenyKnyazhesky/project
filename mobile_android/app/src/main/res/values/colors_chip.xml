@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Choice Chip -->
+    <color name="chip_choice_background">@color/primaryContainer</color>
+    <color name="chip_choice_text">@color/onPrimaryContainer</color>
+
+    <!-- Filter Chip -->
+    <color name="chip_filter_background">@color/surfaceContainerHighest</color>
+    <color name="chip_filter_text">@color/onSurface</color>
+</resources>

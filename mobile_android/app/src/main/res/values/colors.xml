@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Primary Colors -->
+    <color name="primary">#6750A4</color>
+    <color name="primaryContainer">#EADDFF</color>
+    <color name="onPrimary">#FFFFFF</color>
+    <color name="onPrimaryContainer">#21005D</color>
+    
+    <color name="secondary">#625B71</color>
+    <color name="secondaryContainer">#E8DEF8</color>
+    <color name="onSecondary">#FFFFFF</color>
+    <color name="onSecondaryContainer">#1D192B</color>
+    
+    <color name="tertiary">#7D5260</color>
+    <color name="tertiaryContainer">#FFD8E4</color>
+    <color name="onTertiary">#FFFFFF</color>
+    <color name="onTertiaryContainer">#31111D</color>
+    
+    <!-- Error Colors -->
+    <color name="error">#B3261E</color>
+    <color name="errorContainer">#F9DEDC</color>
+    <color name="onError">#FFFFFF</color>
+    <color name="onErrorContainer">#410E0B</color>
+    
+    <!-- Surface Colors -->
+    <color name="surface">#FFFBFE</color>
+    <color name="surfaceContainerLow">#F7F2FA</color>
+    <color name="surfaceContainer">#F3EDF7</color>
+    <color name="surfaceContainerHigh">#ECE6F0</color>
+    <color name="surfaceContainerHighest">#E6E0E9</color>
+    <color name="onSurface">#1C1B1F</color>
+    <color name="onSurfaceVariant">#49454F</color>
+    
+    <!-- Outline Colors -->
+    <color name="outline">#79747E</color>
+    <color name="outlineVariant">#CAC4D0</color>
+    
+    <!-- Status Colors -->
+    <color name="status_todo">#6750A4</color>
+    <color name="status_todo_bg">#EADDFF</color>
+    <color name="status_in_progress">#006874</color>
+    <color name="status_in_progress_bg">#CFF8FF</color>
+    <color name="status_done">#006C2E</color>
+    <color name="status_done_bg">#BBF9D0</color>
+    <color name="status_archived">#49454F</color>
+    <color name="status_archived_bg">#E6E0E9</color>
+    
+    <!-- Priority Colors -->
+    <color name="priority_high">#B3261E</color>
+    <color name="priority_medium">#8A4A00</color>
+    <color name="priority_low">#006C2E</color>
+    
+    <!-- Overdue / Due -->
+    <color name="overdue_red">#B3261E</color>
+    <color name="due_this_week">#8A4A00</color>
+    
+    <!-- Background -->
+    <color name="background">#FFFBFE</color>
+    <color name="onBackground">#1C1B1F</color>
+    
+    <!-- Bottom Nav -->
+    <color name="bottom_nav_item_color">@color/primary</color>
+    
+    <!-- Snackbar -->
+    <color name="snackbar_background">#323232</color>
+    <color name="snackbar_text">#FFFFFF</color>
+</resources>

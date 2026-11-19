@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules xmlns:android="http://schemas.android.com/apk/res/android">
+    <cloud-backup>
+        <exclude domain="database" path="taskplanner.db" />
+        <exclude domain="sharedpref" path="token_prefs.xml" />
+        <exclude domain="sharedpref" path="sync_prefs.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="database" path="taskplanner.db" />
+        <exclude domain="sharedpref" path="token_prefs.xml" />
+    </device-transfer>
+</data-extraction-rules>

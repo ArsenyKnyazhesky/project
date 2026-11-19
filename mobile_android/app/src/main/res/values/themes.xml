@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base application theme -->
+    <style name="Theme.TaskPlanner" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Primary brand color -->
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/onPrimary</item>
+        <item name="colorPrimaryContainer">@color/primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/onPrimaryContainer</item>
+
+        <!-- Secondary brand color -->
+        <item name="colorSecondary">@color/secondary</item>
+        <item name="colorOnSecondary">@color/onSecondary</item>
+        <item name="colorSecondaryContainer">@color/secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/onSecondaryContainer</item>
+
+        <!-- Tertiary brand color -->
+        <item name="colorTertiary">@color/tertiary</item>
+        <item name="colorOnTertiary">@color/onTertiary</item>
+        <item name="colorTertiaryContainer">@color/tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/onTertiaryContainer</item>
+        
+        <!-- Error color -->
+        <item name="colorError">@color/error</item>
+        <item name="colorErrorContainer">@color/errorContainer</item>
+        <item name="colorOnError">@color/onError</item>
+        
+        <!-- Surface colors -->
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorSurfaceContainerLow">@color/surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/surfaceContainerHighest</item>
+        <item name="colorOnSurface">@color/onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/onSurfaceVariant</item>
+        
+        <!-- Outline colors -->
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutlineVariant">@color/outlineVariant</item>
+        
+        <!-- Background -->
+        <item name="android:colorBackground">@color/background</item>
+        <item name="colorOnBackground">@color/onBackground</item>
+        
+        <!-- Status bar -->
+        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        
+        <!-- Navigation bar -->
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        
+        <!-- Typography -->
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.TaskPlanner.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.TaskPlanner.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.TaskPlanner.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.TaskPlanner.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.TaskPlanner.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.TaskPlanner.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.TaskPlanner.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.TaskPlanner.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.TaskPlanner.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.TaskPlanner.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.TaskPlanner.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.TaskPlanner.LabelSmall</item>
+        
+        <!-- Shape -->
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.TaskPlanner.SmallComponent</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.TaskPlanner.MediumComponent</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.TaskPlanner.LargeComponent</item>
+    </style>
+
+    <!-- No Action Bar variant for Login -->
+    <style name="Theme.TaskPlanner.NoActionBar" parent="Theme.TaskPlanner">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <!-- Splash Screen Theme -->
+    <style name="Theme.TaskPlanner.Splash" parent="Theme.TaskPlanner">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
+
+    <!-- Custom Text Appearances -->
+    <style name="TextAppearance.TaskPlanner.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/text_size_xxxl</item>
+    </style>
+
+    <style name="TextAppearance.TaskPlanner.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/text_size_xxl</item>
+    </style>
+
+    <style name="TextAppearance.TaskPlanner.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/text_size_xl</item>
+    </style>
+
+    <style name="TextAppearance.TaskPlanner.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:textSize">@dimen/text_size_l</item>
+    </style>
+
+    <style name="TextAppearance.TaskPlanner.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/text_size_m</item>
+    </style>
+
+    <style name="TextAppearance.TaskPlanner.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/text_size_s</item>
+    </style>
+
+    <style name="TextAppearance.TaskPlanner.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:textSize">@dimen/text_size_m</item>
+    </style>
+
+    <style name="TextAppearance.TaskPlanner.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:textSize">@dimen/text_size_s</item>
+    </style>
+
+    <style name="TextAppearance.TaskPlanner.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:textSize">@dimen/text_size_xs</item>
+    </style>
+
+    <style name="TextAppearance.TaskPlanner.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/text_size_m</item>
+    </style>
+
+    <style name="TextAppearance.TaskPlanner.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/text_size_s</item>
+    </style>
+
+    <style name="TextAppearance.TaskPlanner.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/text_size_xs</item>
+    </style>
+
+    <!-- Custom Shape Appearances -->
+    <style name="ShapeAppearance.TaskPlanner.SmallComponent" parent="ShapeAppearance.Material3.SmallComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_radius_s</item>
+    </style>
+
+    <style name="ShapeAppearance.TaskPlanner.MediumComponent" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_radius_m</item>
+    </style>
+
+    <style name="ShapeAppearance.TaskPlanner.LargeComponent" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_radius_l</item>
+    </style>
+
+    <!-- BottomNavigationView Style -->
+    <style name="Widget.TaskPlanner.BottomNavigationView" parent="Widget.Material3.BottomNavigationView">
+        <item name="itemIconTint">@color/bottom_nav_item_color</item>
+        <item name="itemTextColor">@color/bottom_nav_item_color</item>
+        <item name="labelVisibilityMode">labeled</item>
+    </style>
+
+    <!-- Chip Styles -->
+    <style name="Widget.TaskPlanner.Chip.Choice" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_choice_background</item>
+        <item name="android:textColor">@color/chip_choice_text</item>
+    </style>
+
+    <style name="Widget.TaskPlanner.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_filter_background</item>
+        <item name="android:textColor">@color/chip_filter_text</item>
+    </style>
+
+</resources>
