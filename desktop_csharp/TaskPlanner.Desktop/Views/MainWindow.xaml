@@ -1,0 +1,145 @@
+<Window x:Class="TaskPlanner.Desktop.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:TaskPlanner.Desktop.Views"
+        xmlns:vm="clr-namespace:TaskPlanner.Desktop.ViewModels"
+        mc:Ignorable="d"
+        Title="TaskPlanner Desktop" Height="800" Width="1200"
+        WindowStartupLocation="CenterScreen"
+        >
+    
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles/MainStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Implicit templates: without them WPF renders the ViewModel object
+                 itself (its type name) instead of the corresponding UserControl. -->
+            <DataTemplate DataType="{x:Type vm:LoginViewModel}">
+                <local:LoginView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:TasksViewModel}">
+                <local:TaskView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:CategoriesViewModel}">
+                <local:CategoryView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ProjectsViewModel}">
+                <local:ProjectView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:HistoryViewModel}">
+                <local:HistoryView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ReportsViewModel}">
+                <local:ReportsView/>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Bar -->
+        <Border Grid.Row="0" Background="{DynamicResource PrimaryBrush}" Padding="10,5">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="TaskPlanner" FontSize="20" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" Margin="0,0,20,0"/>
+
+                <!-- Tab Navigation -->
+                <TabControl Grid.Column="1" SelectedIndex="{Binding SelectedTabIndex}" 
+                           Background="Transparent" BorderThickness="0"
+                           Visibility="{Binding IsAuthenticated, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <TabItem Header="Задачи" Tag="1">
+                        <TabItem.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="📋 Задачи" Padding="10,5" FontSize="14"/>
+                            </DataTemplate>
+                        </TabItem.HeaderTemplate>
+                    </TabItem>
+                    <TabItem Header="Категории" Tag="2">
+                        <TabItem.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="🏷 Категории" Padding="10,5" FontSize="14"/>
+                            </DataTemplate>
+                        </TabItem.HeaderTemplate>
+                    </TabItem>
+                    <TabItem Header="Проекты" Tag="3">
+                        <TabItem.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="📁 Проекты" Padding="10,5" FontSize="14"/>
+                            </DataTemplate>
+                        </TabItem.HeaderTemplate>
+                    </TabItem>
+                    <TabItem Header="История" Tag="4">
+                        <TabItem.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="📜 История" Padding="10,5" FontSize="14"/>
+                            </DataTemplate>
+                        </TabItem.HeaderTemplate>
+                    </TabItem>
+                    <TabItem Header="Отчеты" Tag="5">
+                        <TabItem.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="📊 Отчеты" Padding="10,5" FontSize="14"/>
+                            </DataTemplate>
+                        </TabItem.HeaderTemplate>
+                    </TabItem>
+                </TabControl>
+
+                <!-- User Info & Logout -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding CurrentUserName}" Foreground="White" VerticalAlignment="Center" Margin="0,0,15,0"
+                               Visibility="{Binding IsAuthenticated, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                    <Button Content="Выйти" Command="{Binding LogoutCommand}" 
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Visibility="{Binding IsAuthenticated, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Content -->
+        <Grid Grid.Row="1">
+            <!-- Login View (Tab 0) -->
+            <ContentControl Content="{Binding LoginViewModel}" Visibility="{Binding IsAuthenticated, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+
+            <!-- Tasks View (Tab 0) -->
+            <ContentControl Content="{Binding TasksViewModel}" Visibility="{Binding IsTasksTabVisible, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+            <!-- Categories View (Tab 1) -->
+            <ContentControl Content="{Binding CategoriesViewModel}" Visibility="{Binding IsCategoriesTabVisible, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+            <!-- Projects View (Tab 2) -->
+            <ContentControl Content="{Binding ProjectsViewModel}" Visibility="{Binding IsProjectsTabVisible, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+            <!-- History View (Tab 3) -->
+            <ContentControl Content="{Binding HistoryViewModel}" Visibility="{Binding IsHistoryTabVisible, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+            <!-- Reports View (Tab 4) -->
+            <ContentControl Content="{Binding ReportsViewModel}" Visibility="{Binding IsReportsTabVisible, Converter={StaticResource BoolToVisibilityConverter}}"/>
+        </Grid>
+
+        <!-- Status Bar -->
+        <StatusBar Grid.Row="2" Background="{DynamicResource SurfaceBrush}">
+            <StatusBarItem>
+                <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource OnSurfaceVariantBrush}"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource ErrorBrush}" 
+                           Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>

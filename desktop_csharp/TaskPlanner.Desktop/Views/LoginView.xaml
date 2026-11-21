@@ -1,0 +1,110 @@
+<UserControl x:Class="TaskPlanner.Desktop.Views.LoginView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:TaskPlanner.Desktop.Views"
+             mc:Ignorable="d"
+             d:DesignHeight="500" d:DesignWidth="400">
+    
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles/MainStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <local:LinkStyle x:Key="LinkStyle"/>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- Карточка уменьшается, если окно/экран меньше её «естественного» размера
+         (например, при масштабировании Windows 125%). На больших экранах размер
+         остаётся прежним — Viewbox не увеличивает содержимое. -->
+    <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+        <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="40" 
+                HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="400" Width="400"
+                Effect="{DynamicResource CardShadowEffect}">
+            <StackPanel>
+                <!-- Logo -->
+                <TextBlock Text="TaskPlanner" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" 
+                           HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                <TextBlock Text="Планировщик задач" FontSize="16" Foreground="{DynamicResource OnSurfaceVariantBrush}" 
+                           HorizontalAlignment="Center" Margin="0,0,0,24"/>
+
+                <!-- Login Form -->
+                <StackPanel x:Name="LoginForm"
+                            Visibility="{Binding IsRegisterMode, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                    <TextBlock Text="Вход в систему" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource OnSurfaceBrush}" 
+                               HorizontalAlignment="Center" Margin="0,0,0,16"/>
+
+                    <TextBox Text="{Binding LoginUsername, UpdateSourceTrigger=PropertyChanged}" 
+                             Style="{StaticResource FormTextBoxStyle}" Margin="0,0,0,8"
+                             Tag="Имя пользователя" local:HintAssist.Hint="Имя пользователя"/>
+
+                    <!-- У PasswordBox нет триггера на пустой Password, поэтому подпись явная. -->
+                    <TextBlock Text="Пароль" Style="{StaticResource LabelMediumStyle}" Margin="0,0,0,4"/>
+                    <PasswordBox x:Name="LoginPasswordBox" Style="{StaticResource FormPasswordBoxStyle}" Margin="0,0,0,12"
+                                 Tag="Пароль" local:HintAssist.Hint="Пароль"
+                                 PasswordChanged="LoginPasswordBox_PasswordChanged"/>
+
+                    <Button Content="Войти" Command="{Binding LoginCommand}" 
+                            CommandParameter="{Binding ElementName=LoginPasswordBox}" 
+                            Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,12"/>
+
+                    <TextBlock HorizontalAlignment="Center">
+                        <Hyperlink Command="{Binding ShowRegisterCommand}" Style="{StaticResource LinkStyle}">
+                            Нет аккаунта? Зарегистрироваться
+                        </Hyperlink>
+                    </TextBlock>
+                </StackPanel>
+
+                <!-- Register Form -->
+                <StackPanel x:Name="RegisterForm"
+                            Visibility="{Binding IsRegisterMode, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <TextBlock Text="Регистрация" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource OnSurfaceBrush}" 
+                               HorizontalAlignment="Center" Margin="0,0,0,16"/>
+
+                    <TextBox Text="{Binding RegUsername, UpdateSourceTrigger=PropertyChanged}" 
+                             Style="{StaticResource FormTextBoxStyle}" Margin="0,0,0,8"
+                             Tag="Имя пользователя" local:HintAssist.Hint="Имя пользователя"/>
+
+                    <TextBox Text="{Binding RegEmail, UpdateSourceTrigger=PropertyChanged}" 
+                             Style="{StaticResource FormTextBoxStyle}" Margin="0,0,0,8"
+                             Tag="Email" local:HintAssist.Hint="Email"/>
+
+                    <TextBox Text="{Binding RegFirstName, UpdateSourceTrigger=PropertyChanged}" 
+                             Style="{StaticResource FormTextBoxStyle}" Margin="0,0,0,8"
+                             Tag="Имя" local:HintAssist.Hint="Имя"/>
+
+                    <TextBox Text="{Binding RegLastName, UpdateSourceTrigger=PropertyChanged}" 
+                             Style="{StaticResource FormTextBoxStyle}" Margin="0,0,0,8"
+                             Tag="Фамилия" local:HintAssist.Hint="Фамилия"/>
+
+                    <TextBlock Text="Пароль" Style="{StaticResource LabelMediumStyle}" Margin="0,0,0,4"/>
+                    <PasswordBox x:Name="RegPasswordBox" Style="{StaticResource FormPasswordBoxStyle}" Margin="0,0,0,8"
+                                 Tag="Пароль" local:HintAssist.Hint="Пароль (мин. 8 символов)"
+                                 PasswordChanged="RegPasswordBox_PasswordChanged"/>
+
+                    <TextBlock Text="Подтверждение пароля" Style="{StaticResource LabelMediumStyle}" Margin="0,0,0,4"/>
+                    <PasswordBox x:Name="RegPasswordConfirmBox" Style="{StaticResource FormPasswordBoxStyle}" Margin="0,0,0,12"
+                                 Tag="Подтверждение пароля" local:HintAssist.Hint="Подтверждение пароля"
+                                 PasswordChanged="RegPasswordConfirmBox_PasswordChanged"/>
+
+                    <Button Content="Зарегистрироваться" Command="{Binding RegisterCommand}" 
+                            CommandParameter="{Binding ElementName=RegPasswordBox}" 
+                            Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,12"/>
+
+                    <TextBlock HorizontalAlignment="Center">
+                        <Hyperlink Command="{Binding ShowLoginCommand}" Style="{StaticResource LinkStyle}">
+                            Уже есть аккаунт? Войти
+                        </Hyperlink>
+                    </TextBlock>
+                </StackPanel>
+
+                <!-- Error Message -->
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource ErrorBrush}" 
+                           TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,12,0,0"
+                           Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}"/>
+            </StackPanel>
+        </Border>
+    </Viewbox>
+</UserControl>

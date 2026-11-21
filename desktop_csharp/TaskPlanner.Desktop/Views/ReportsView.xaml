@@ -1,0 +1,123 @@
+<UserControl x:Class="TaskPlanner.Desktop.Views.ReportsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:TaskPlanner.Desktop.Views"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="1000">
+    
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles/MainStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="0,0,0,1" Padding="10,5">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="🔄 Обновить" Command="{Binding LoadCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,0"/>
+                <Button Content="📊 Экспорт отчета" Command="{Binding ExportReportCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,10,0"/>
+                
+                <TextBlock Text="Период:" VerticalAlignment="Center" Margin="20,0,5,0"/>
+                <DatePicker SelectedDate="{Binding ReportStartDate}" Width="130" Style="{StaticResource FilterDatePickerStyle}"/>
+                <TextBlock Text="—" VerticalAlignment="Center" Margin="5,0"/>
+                <DatePicker SelectedDate="{Binding ReportEndDate}" Width="130" Style="{StaticResource FilterDatePickerStyle}"/>
+                <TextBlock Text="Путь:" VerticalAlignment="Center" Margin="20,0,5,0"/>
+                <TextBox Text="{Binding SavePath, UpdateSourceTrigger=PropertyChanged}" Width="240"
+                         VerticalAlignment="Center" Style="{StaticResource FilterTextBoxStyle}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Summary Cards -->
+        <Border Grid.Row="1" Background="{DynamicResource BackgroundBrush}" Padding="10" Margin="10,10,10,0">
+            <ItemsControl ItemsSource="{Binding SummaryCards}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource StatCardStyle}" Background="{Binding Color}" Margin="0,0,10,0" MinWidth="180">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Icon}" FontSize="24" Margin="0,0,10,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Value}" FontSize="24" FontWeight="Bold" Foreground="White"/>
+                                    <TextBlock Text="{Binding Label}" FontSize="12" Foreground="White" Opacity="0.9"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+
+        <!-- Charts -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="10">
+            <StackPanel>
+                <!-- By Status Pie Chart -->
+                <Border Style="{StaticResource ChartCardStyle}" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="По статусам" Style="{StaticResource ChartTitleStyle}"/>
+                        <lvc:PieChart Series="{Binding StatusSeries}" LegendPosition="Right" Height="300"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- By Priority Bar Chart -->
+                <Border Style="{StaticResource ChartCardStyle}" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="По приоритетам" Style="{StaticResource ChartTitleStyle}"/>
+                        <!-- XAxes/YAxes are IEnumerable<ICartesianAxis> in this LiveCharts
+                             build, so the axes are created in ReportsView.xaml.cs. -->
+                        <lvc:CartesianChart x:Name="PriorityChart" Series="{Binding PrioritySeries}" Height="300"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Daily Activity Line Chart -->
+                <Border Style="{StaticResource ChartCardStyle}" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="Ежедневная активность (30 дней)" Style="{StaticResource ChartTitleStyle}"/>
+                        <lvc:CartesianChart x:Name="DailyActivityChart" Series="{Binding DailyActivitySeries}" Height="300"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Top Projects Table -->
+                <Border Style="{StaticResource ChartCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Топ проектов по задачам" Style="{StaticResource ChartTitleStyle}"/>
+                        <DataGrid ItemsSource="{Binding TopProjects}" AutoGenerateColumns="False" IsReadOnly="True" Height="250"
+                                  Style="{StaticResource MainDataGridStyle}" RowStyle="{StaticResource DataGridRowStyle}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Проект" Binding="{Binding Title}" Width="*"/>
+                                <DataGridTextColumn Header="Всего задач" Binding="{Binding TasksCount}" Width="100"/>
+                                <DataGridTextColumn Header="Активных" Binding="{Binding ActiveTasksCount}" Width="100"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Loading Overlay -->
+        <Border Grid.RowSpan="3" Background="#80000000" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}" Panel.ZIndex="100">
+            <Border Background="{DynamicResource SurfaceBrush}" Width="200" Height="100" CornerRadius="8" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <ProgressBar IsIndeterminate="True" Width="150" Height="4" Margin="0,0,0,10"/>
+                    <TextBlock Text="Загрузка..." HorizontalAlignment="Center" Foreground="{DynamicResource OnSurfaceBrush}"/>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

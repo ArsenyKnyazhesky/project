@@ -1,0 +1,238 @@
+<UserControl x:Class="TaskPlanner.Desktop.Views.TaskView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:TaskPlanner.Desktop.Views"
+             xmlns:vm="clr-namespace:TaskPlanner.Desktop.ViewModels"
+             xmlns:models="clr-namespace:TaskPlanner.Desktop.Models"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="1000">
+    
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles/MainStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            
+            <!-- Status Color Converter -->
+            <local:StatusToColorConverter x:Key="StatusToColorConverter"/>
+            <local:PriorityToColorConverter x:Key="PriorityToColorConverter"/>
+            <local:StatusToDisplayNameConverter x:Key="StatusToDisplayNameConverter"/>
+            <local:PriorityToDisplayNameConverter x:Key="PriorityToDisplayNameConverter"/>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="0,0,0,1" Padding="10,5">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="➕ Добавить" Command="{Binding AddTaskCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,10,0"/>
+                <Button Content="🔄 Обновить" Command="{Binding LoadCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,0"/>
+                <Button Content="📊 Экспорт в Excel" Command="{Binding ExportToExcelCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,0"/>
+                <Button Content="🗑 Очистить фильтры" Command="{Binding ClearFiltersCommand}" Style="{StaticResource TextButtonStyle}" Margin="0,0,10,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Filters Panel -->
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceContainerBrush}" Padding="10" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="150"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="150"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="150"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="150"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="Поиск:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <TextBox Grid.Column="1" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=300}" 
+                         Style="{StaticResource FilterTextBoxStyle}" />
+
+                <TextBlock Grid.Column="2" Text="Статус:" VerticalAlignment="Center" Margin="15,0,5,0"/>
+                <ComboBox Grid.Column="3" ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding FilterStatus}"
+                          Style="{StaticResource FilterComboBoxStyle}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource StatusToDisplayNameConverter}}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <TextBlock Grid.Column="4" Text="Приоритет:" VerticalAlignment="Center" Margin="15,0,5,0"/>
+                <ComboBox Grid.Column="5" ItemsSource="{Binding PriorityFilters}" SelectedItem="{Binding FilterPriority}"
+                          Style="{StaticResource FilterComboBoxStyle}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource PriorityToDisplayNameConverter}}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <TextBlock Grid.Column="6" Text="Дедлайн от:" VerticalAlignment="Center" Margin="15,0,5,0"/>
+                <DatePicker Grid.Column="7" SelectedDate="{Binding FilterDueDateFrom}" Style="{StaticResource FilterDatePickerStyle}"/>
+
+                <TextBlock Grid.Column="8" Text="До:" VerticalAlignment="Center" Margin="15,0,5,0"/>
+                <DatePicker Grid.Column="9" SelectedDate="{Binding FilterDueDateTo}" Style="{StaticResource FilterDatePickerStyle}"/>
+
+                <CheckBox Grid.Column="10" Content="Только просроченные" IsChecked="{Binding ShowOverdueOnly}" 
+                          VerticalAlignment="Center" Margin="15,0,0,0" Style="{StaticResource FilterCheckBoxStyle}"/>
+            </Grid>
+        </Border>
+
+        <!-- Summary Cards -->
+        <Border Grid.Row="2" Background="{DynamicResource BackgroundBrush}" Padding="10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Stats Row -->
+                <ItemsControl Grid.Row="0" ItemsSource="{Binding StatCards}" Margin="0,0,0,10">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource StatCardStyle}" Background="{Binding Color}" Margin="0,0,10,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Icon}" FontSize="24" Margin="0,0,10,0"/>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Value}" FontSize="24" FontWeight="Bold" Foreground="White"/>
+                                        <TextBlock Text="{Binding Label}" FontSize="12" Foreground="White" Opacity="0.9"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Tasks DataGrid -->
+                <DataGrid Grid.Row="1" ItemsSource="{Binding Tasks}" SelectedItem="{Binding SelectedTask, Mode=TwoWay}"
+                          AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                          SelectionMode="Single" SelectionUnit="FullRow"
+                          Style="{StaticResource MainDataGridStyle}"
+                          RowStyle="{StaticResource DataGridRowStyle}"
+                          ColumnHeaderStyle="{StaticResource DataGridColumnHeaderStyle}"
+                          CellStyle="{StaticResource DataGridCellStyle}"
+                          VirtualizingPanel.ScrollUnit="Pixel"
+                          EnableRowVirtualization="True" EnableColumnVirtualization="True">
+
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="ID" Width="60" IsReadOnly="True">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Id}" HorizontalAlignment="Center" Foreground="{DynamicResource OnSurfaceVariantBrush}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="Название" Binding="{Binding Title}" Width="*" IsReadOnly="True"
+                                            ElementStyle="{StaticResource DataGridTextColumnStyle}"/>
+
+                        <DataGridTemplateColumn Header="Статус" Width="120" IsReadOnly="True">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{Binding Status, Converter={StaticResource StatusToColorConverter}}" 
+                                            CornerRadius="4" Padding="4,2" HorizontalAlignment="Center" MinWidth="80">
+                                        <TextBlock Text="{Binding Status, Converter={StaticResource StatusToDisplayNameConverter}}" 
+                                                   Foreground="White" HorizontalAlignment="Center" FontSize="11" FontWeight="Medium"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Приоритет" Width="100" IsReadOnly="True">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{Binding Priority, Converter={StaticResource PriorityToColorConverter}}" 
+                                            CornerRadius="4" Padding="4,2" HorizontalAlignment="Center" MinWidth="80">
+                                        <TextBlock Text="{Binding Priority, Converter={StaticResource PriorityToDisplayNameConverter}}" 
+                                                   Foreground="White" HorizontalAlignment="Center" FontSize="11" FontWeight="Medium"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn Header="Дедлайн" Width="130" IsReadOnly="True">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding DueDateParsed, StringFormat='dd.MM.yyyy HH:mm'}" 
+                                                   Foreground="{Binding IsOverdue, Converter={StaticResource BoolToOverdueColorConverter}}"
+                                                   FontWeight="{Binding IsOverdue, Converter={StaticResource BoolToFontWeightConverter}}"/>
+                                        <TextBlock Text=" ⚠" Foreground="{DynamicResource ErrorBrush}" 
+                                                   Visibility="{Binding IsOverdue, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                   FontSize="10" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="Проект" Binding="{Binding Project}" Width="150" IsReadOnly="True"
+                                            ElementStyle="{StaticResource DataGridTextColumnStyle}"/>
+
+                        <DataGridTextColumn Header="Категория" Binding="{Binding Category}" Width="120" IsReadOnly="True"
+                                            ElementStyle="{StaticResource DataGridTextColumnStyle}"/>
+
+                        <DataGridTextColumn Header="Исполнитель" Binding="{Binding Assignee.DisplayName}" Width="130" IsReadOnly="True"
+                                            ElementStyle="{StaticResource DataGridTextColumnStyle}"/>
+
+                        <DataGridTemplateColumn Header="Действия" Width="100" IsReadOnly="True">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Button Content="✏️" ToolTip="Редактировать" 
+                                                Command="{Binding DataContext.EditTaskCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}" Style="{StaticResource IconButtonStyle}"/>
+                                        <Button Content="🔄" ToolTip="Следующий статус" 
+                                                Command="{Binding DataContext.ChangeStatusCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}" Style="{StaticResource IconButtonStyle}"/>
+                                        <Button Content="🗑" ToolTip="Удалить" 
+                                                Command="{Binding DataContext.DeleteTaskCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}" Style="{StaticResource IconButtonStyle}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+
+                    <DataGrid.ContextMenu>
+                        <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                            <MenuItem Header="Редактировать" Command="{Binding EditTaskCommand}" CommandParameter="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                            <MenuItem Header="Следующий статус" Command="{Binding ChangeStatusCommand}" CommandParameter="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                            <Separator/>
+                            <MenuItem Header="Удалить" Command="{Binding DeleteTaskCommand}" CommandParameter="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- Loading Overlay -->
+        <Border Grid.RowSpan="3" Background="#80000000" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}" Panel.ZIndex="100">
+            <Border Background="{DynamicResource SurfaceBrush}" Width="200" Height="100" CornerRadius="8" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <ProgressBar IsIndeterminate="True" Width="150" Height="4" Margin="0,0,0,10"/>
+                    <TextBlock Text="Загрузка..." HorizontalAlignment="Center" Foreground="{DynamicResource OnSurfaceBrush}"/>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,103 @@
+<UserControl x:Class="TaskPlanner.Desktop.Views.ProjectView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:TaskPlanner.Desktop.Views"
+             xmlns:vm="clr-namespace:TaskPlanner.Desktop.ViewModels"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="1000">
+    
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles/MainStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="0,0,0,1" Padding="10,5">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="➕ Добавить проект" Command="{Binding AddProjectCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,10,0"/>
+                <Button Content="🔄 Обновить" Command="{Binding LoadCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,0"/>
+                <CheckBox Content="Показать архивированные" IsChecked="{Binding ShowArchived}" VerticalAlignment="Center" Margin="15,0,0,0" Style="{StaticResource FilterCheckBoxStyle}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Search -->
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceContainerBrush}" Padding="10" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Поиск:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=300}" Width="300" Style="{StaticResource FilterTextBoxStyle}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Projects DataGrid -->
+        <DataGrid Grid.Row="2" ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject, Mode=TwoWay}"
+                  AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                  SelectionMode="Single" SelectionUnit="FullRow"
+                  CellEditEnding="ProjectsGrid_CellEditEnding"
+                  Style="{StaticResource MainDataGridStyle}"
+                  RowStyle="{StaticResource DataGridRowStyle}">
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Название" Binding="{Binding Title, UpdateSourceTrigger=PropertyChanged}" Width="*" IsReadOnly="False"/>
+                <DataGridTextColumn Header="Описание" Binding="{Binding Description, UpdateSourceTrigger=PropertyChanged}" Width="250" IsReadOnly="False"/>
+                
+                <DataGridTemplateColumn Header="Статус" Width="100" IsReadOnly="True">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Border Background="{Binding IsArchived, Converter={StaticResource BoolToArchiveColorConverter}}" 
+                                    CornerRadius="4" Padding="4,2" HorizontalAlignment="Center" MinWidth="80">
+                                <TextBlock Text="{Binding IsArchived, Converter={StaticResource BoolToArchiveTextConverter}}" 
+                                           Foreground="White" HorizontalAlignment="Center" FontSize="11" FontWeight="Medium"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTextColumn Header="Задач" Binding="{Binding TasksCount}" Width="80" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Активных" Binding="{Binding ActiveTasksCount}" Width="80" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Участников" Binding="{Binding MembersCount}" Width="100" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Создан" Binding="{Binding CreatedAtParsed, StringFormat='dd.MM.yyyy'}" Width="120" IsReadOnly="True"/>
+
+                <DataGridTemplateColumn Header="Действия" Width="160" IsReadOnly="True">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button Content="💾" ToolTip="Сохранить"
+                                        Command="{Binding DataContext.SaveProjectCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        CommandParameter="{Binding}" Style="{StaticResource IconButtonStyle}"/>
+                                <Button Content="🔄" ToolTip="Архивировать/Восстановить" 
+                                        Command="{Binding DataContext.ToggleArchiveCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        CommandParameter="{Binding}" Style="{StaticResource IconButtonStyle}"/>
+                                <Button Content="🗑" ToolTip="Удалить" 
+                                        Command="{Binding DataContext.DeleteProjectCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        CommandParameter="{Binding}" Style="{StaticResource IconButtonStyle}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Loading Overlay -->
+        <Border Grid.RowSpan="3" Background="#80000000" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}" Panel.ZIndex="100">
+            <Border Background="{DynamicResource SurfaceBrush}" Width="200" Height="100" CornerRadius="8" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <ProgressBar IsIndeterminate="True" Width="150" Height="4" Margin="0,0,0,10"/>
+                    <TextBlock Text="Загрузка..." HorizontalAlignment="Center" Foreground="{DynamicResource OnSurfaceBrush}"/>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>
